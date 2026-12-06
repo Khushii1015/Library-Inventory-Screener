@@ -2,7 +2,7 @@ import urllib.request
 import urllib.parse
 import json
 
-
+# Search open library for books
 def search_books(search_field, search_text):
     if search_text.strip() == "":
         return []
@@ -15,7 +15,7 @@ def search_books(search_field, search_text):
 
     return data["docs"]
 
-
+# Get the book info the app needs
 def get_book_details(book):
     authors = []
     names = book.get("author_name", [])
@@ -39,7 +39,7 @@ def get_book_details(book):
     }
     return details
 
-
+# Make the cover link 
 def get_cover_url(cover_id):
     if cover_id is None:
         return ""
