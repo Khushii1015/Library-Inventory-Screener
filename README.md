@@ -11,3 +11,6 @@ The first time the app opens with an empty database, it fills the catalogue with
 - David: database.py & validators.py
 - Aya: openlibrary.pu & add_book.py
 - Khushboo: dashboard.py & main.py
+
+##Quick Note
+There are around 20 books that are shown when the application is opened. All the other books from the API can be added by clicking "Add Book". They won't show up when they are searched for without being added if they are not already on the table when the application is opened. 
