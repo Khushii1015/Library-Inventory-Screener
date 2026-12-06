@@ -8,6 +8,6 @@ Khushboo Gill, Aya Zabian, David Gbolge
 
 The first time the app opens with an empty database, it fills the catalogue with books from Open Library (internet needed once). To start fresh, delete `data/library.db`.
 ## Group member work
-David: database.py & validators.py
-Aya: openlibrary.pu & add_book.py
-Khushboo: dashboard.py & main.py
+- David: database.py & validators.py
+- Aya: openlibrary.pu & add_book.py
+- Khushboo: dashboard.py & main.py
