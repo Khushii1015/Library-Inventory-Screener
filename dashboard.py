@@ -146,7 +146,7 @@ class Dashboard:
                                  show="headings", selectmode="browse")
 
         for col_id, heading, width in COLUMNS:
-            # c=col_id so each heading sorts its own column
+            # Without c=col_id, every heading would sort the last column
             self.tree.heading(col_id, text=heading,
                               command=lambda c=col_id: self.sort_by(c))
             if width == 70:
@@ -263,8 +263,9 @@ class Dashboard:
         for book in books:
             self.tree.insert("", "end", iid=str(book["id"]),
                              values=self.book_values(book))
-        self.status_text.set(str(len(books)) + " books")
+        self.status_text.set(f"{len(books)} books")
 
+    # The values for one row, used for sorting
     def raw_values(self, book):
         return (book["title"], author_names(book), book["year"],
                 book["isbn"] or "", book["category"], book["genre"],
@@ -320,8 +321,7 @@ class Dashboard:
         if book_id is None:
             return
         book = self.find_book(book_id)
-        self.edit_window = EditBookWindow(self.root, self.db, book,
-                                          self.load_books)
+        EditBookWindow(self.root, self.db, book, self.load_books)
 
     # Deletes the selected book
     def delete_book(self):
@@ -329,7 +329,7 @@ class Dashboard:
         if book_id is None:
             return
         book = self.find_book(book_id)
-        if messagebox.askyesno("Delete", "Delete '" + book["title"] + "'?"):
+        if messagebox.askyesno("Delete", f"Delete '{book['title']}'?"):
             self.db.delete_book(book_id)
             self.load_books()
 
@@ -356,12 +356,11 @@ class Dashboard:
             for book in self.books:
                 writer.writerow(self.book_values(book))
         messagebox.showinfo("Export to CSV",
-                            "Exported " + str(len(self.books)) + " books")
+                            f"Exported {len(self.books)} books")
 
     # Asks before closing the app
     def quit_app(self):
-        if messagebox.askokcancel("Quit",
-                                  "Do you want to quit?"):
+        if messagebox.askokcancel("Quit", "Do you want to quit?"):
             self.root.destroy()
 
 
@@ -417,7 +416,8 @@ class EditBookWindow:
         # Category and Genre are dropdowns
         dropdowns = [
             ("Category:", self.category_var, CATEGORIES),
-            ("Genre:", self.genre_var, DEFAULT_GENRES),
+            ("Genre:", self.genre_var,
+             sorted(set(DEFAULT_GENRES + self.db.get_genres()))),
         ]
         row = 0
         for label, var, values in dropdowns:
