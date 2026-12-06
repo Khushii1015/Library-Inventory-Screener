@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
 from openlibrary import search_books, get_book_details, get_cover_url
-import urllib.request  # fixed the import typo
+import urllib.request 
 import io
 from PIL import Image, ImageTk
 CATEGORIES = ["Academic", "Non-academic"]
@@ -48,7 +48,7 @@ class AddBookWindow(tk.Toplevel):
         tk.Radiobutton(search_frame, text="Author",
                        variable=self.search_field,
                        value="author").grid(row=0, column=1)
-        # Added an ISbn option asw
+        
         tk.Radiobutton(search_frame, text="ISBN", variable=self.search_field,
                        value="isbn").grid(row=0, column=2)
         tk.Entry(search_frame, textvariable=self.search_text,
@@ -91,7 +91,7 @@ class AddBookWindow(tk.Toplevel):
         ttk.Combobox(
             inventory_frame,
             textvariable=self.category,
-            values=CATEGORIES,  # this was mising a closing sign
+            values=CATEGORIES,  
             state="readonly").grid(row=0, column=1)
         tk.Label(inventory_frame, text="Genre").grid(row=1, column=0)
         ttk.Combobox(
@@ -129,7 +129,6 @@ class AddBookWindow(tk.Toplevel):
         try:
             books = search_books(self.search_field.get(), query)
         except OSError:
-            # Weaker error handling, can be changed it grp wants
             messagebox.showerror(
                 "Search Failed", "Could not Reach Open Library")
             return
@@ -139,7 +138,7 @@ class AddBookWindow(tk.Toplevel):
             return
         for row, book in enumerate(self.results):
             author = ", ".join([a["name"]
-                               for a in book["authors"]])  # clsoed it
+                               for a in book["authors"]]) 
             year = book["year"]
             if year is None:
                 year = ""
@@ -175,7 +174,6 @@ class AddBookWindow(tk.Toplevel):
 
             self.db.add_book(book)
         except ValueError as error:
-            # shows the exact error meessage now
             messagebox.showerror("Add Book", str(error))
             return
 
