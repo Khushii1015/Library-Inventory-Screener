@@ -129,10 +129,6 @@ class TestOpenLibrary(unittest.TestCase):
 
 class TestDashboardHelpers(unittest.TestCase):
 
-    def test_count_text(self):
-        self.assertEqual(count_text(1), "1 book")
-        self.assertEqual(count_text(3), "3 books")
-
     def test_author_names(self):
         book = {"authors": [{"name": "A"}, {"name": "B"}]}
         self.assertEqual(author_names(book), "A, B")

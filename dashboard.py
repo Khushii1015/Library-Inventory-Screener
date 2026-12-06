@@ -68,19 +68,25 @@ class Dashboard:
         self.sort_column = None
         self.sort_reverse = False
 
+        self.build_menu_bar()
+        self.build_search_bar()
+        self.build_status_bar()
+        self.build_buttons()
+        self.build_table()
+        self.add_starter_books()
+        self.load_books()
 
     # Books, View and File menus at the top
     def build_menu_bar(self):
         menu_frame = ttk.Frame(self.main_frame)
         menu_frame.pack(fill="x", pady=(0, 5))
 
-              self.add_menu(menu_frame, "Books", [
+        self.add_menu(menu_frame, "Books", [
             ("Add Book", self.add_book),
             ("Edit", self.edit_book),
             ("Delete", self.delete_book),
             ("View Details", self.view_details),
         ])
-        self.add_menu(menu_frame, "Books", self.actions)
         self.add_menu(menu_frame, "View", [
             ("Refresh", self.load_books),
         ])
@@ -173,13 +179,15 @@ class Dashboard:
         button_frame = ttk.Frame(self.main_frame)
         button_frame.pack(side="bottom", fill="x", pady=(10, 0))
 
-                buttons = [
+        buttons = [
             ("Add Book", self.add_book),
             ("Edit", self.edit_book),
             ("Delete", self.delete_book),
             ("View Details", self.view_details),
         ]
         for text, command in buttons:
+            ttk.Button(button_frame, text=text,
+                       command=command).pack(side="left", padx=5)
 
     # Adds books from Open Library if the database is empty
     def add_starter_books(self):
@@ -202,9 +210,9 @@ class Dashboard:
                 try:
                     self.db.add_book(book)
                 except ValueError:
-                    continue  
+                    continue
 
-   # Gets all the books from the database
+    # Gets all the books from the database
     def load_books(self):
         self.books = self.db.get_all_books()
 
@@ -217,7 +225,8 @@ class Dashboard:
         self.apply_sort()
         self.reload_books()
 
-# Shows the books that match the search    def reload_books(self):
+    # Shows the books that match the search
+    def reload_books(self):
         self.refresh_table(self.matching_books())
 
     # Sorts the books by the chosen column
@@ -262,7 +271,7 @@ class Dashboard:
                              values=self.book_values(book))
         self.status_text.set(str(len(books)) + " books")
 
-      # The values for one row
+    # The values for one row
     def raw_values(self, book):
         return (book["title"], author_names(book), book["year"],
                 book["isbn"] or "", book["category"], book["genre"],
@@ -379,7 +388,6 @@ class EditBookWindow:
         self.book = book
         self.on_save = on_save
 
-       
         self.window = tk.Toplevel(parent)
         self.window.title("Edit Book")
         self.window.transient(parent)
