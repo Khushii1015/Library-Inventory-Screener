@@ -1,6 +1,6 @@
 import unittest
 
-from dashboard import author_names, count_text
+from dashboard import author_names
 from database import DatabaseModel
 from openlibrary import get_book_details, get_cover_url
 from validators import validate_book
