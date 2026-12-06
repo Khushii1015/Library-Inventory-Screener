@@ -21,8 +21,7 @@ COLUMNS = (
 COLUMN_IDS = ("title", "authors", "year", "isbn", "category", "genre",
               "copies", "available")  # ids for the table columns
 
-# Searches that fill an empty database the first time the app opens:
-# (search field, search text, category, genre)
+# Books added the first time the app opens
 STARTER_SEARCHES = [
     ("author", "agatha christie", "Non-academic", "Mystery"),
     ("author", "jane austen", "Non-academic", "Fiction"),
@@ -39,12 +38,13 @@ def author_names(book):
     return ", ".join(names)
 
 
-def sort_key(value):  # idea is to make vals sortable
+# Value used to sort a column (empty years count as 0)
+def sort_key(value):
     if value is None:
-        return (1, 0)
+        return 0
     if isinstance(value, str):
-        return (0, value.lower())
-    return (0, value)
+        return value.lower()
+    return value
 
 
 class Dashboard:
@@ -68,27 +68,18 @@ class Dashboard:
         self.sort_column = None
         self.sort_reverse = False
 
-        # Used by both the Books menu and the buttons under the table
-        self.actions = [
-            ("Add Book", self.add_book),
-            ("Edit", self.edit_book),
-            ("Delete", self.delete_book),
-            ("View Details", self.view_details),
-        ]
-
-        self.build_menu_bar()
-        self.build_search_bar()
-        self.build_status_bar()
-        self.build_buttons()
-        self.build_table()
-        self.add_starter_books()
-        self.load_books()
 
     # Books, View and File menus at the top
     def build_menu_bar(self):
         menu_frame = ttk.Frame(self.main_frame)
         menu_frame.pack(fill="x", pady=(0, 5))
 
+              self.add_menu(menu_frame, "Books", [
+            ("Add Book", self.add_book),
+            ("Edit", self.edit_book),
+            ("Delete", self.delete_book),
+            ("View Details", self.view_details),
+        ])
         self.add_menu(menu_frame, "Books", self.actions)
         self.add_menu(menu_frame, "View", [
             ("Refresh", self.load_books),
@@ -182,9 +173,13 @@ class Dashboard:
         button_frame = ttk.Frame(self.main_frame)
         button_frame.pack(side="bottom", fill="x", pady=(10, 0))
 
-        for text, command in self.actions:
-            ttk.Button(button_frame, text=text,
-                       command=command).pack(side="left", padx=5)
+                buttons = [
+            ("Add Book", self.add_book),
+            ("Edit", self.edit_book),
+            ("Delete", self.delete_book),
+            ("View Details", self.view_details),
+        ]
+        for text, command in buttons:
 
     # Adds books from Open Library if the database is empty
     def add_starter_books(self):
@@ -267,9 +262,10 @@ class Dashboard:
                              values=self.book_values(book))
         self.status_text.set(str(len(books)) + " books")
 
+      # The values for one row
     def raw_values(self, book):
         return (book["title"], author_names(book), book["year"],
-                book["isbn"], book["category"], book["genre"],
+                book["isbn"] or "", book["category"], book["genre"],
                 book["copies"], book["available"])
 
     # The values shown in the table
