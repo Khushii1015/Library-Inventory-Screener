@@ -48,13 +48,13 @@ def sort_key(value):
 
 
 class Dashboard:
-
     # Builds the main window
     def __init__(self, root):
         self.root = root
         self.root.title("Library Inventory Screener")
         self.root.geometry("1000x600")
         self.root.minsize(960, 500)
+        # Runs quit_app when the X button is clicked
         self.root.protocol("WM_DELETE_WINDOW", self.quit_app)
 
         # Every section of the window
@@ -153,6 +153,7 @@ class Dashboard:
                                  show="headings", selectmode="browse")
 
         for col_id, heading, width in COLUMNS:
+            # c=col_id so each heading sorts its own column
             self.tree.heading(col_id, text=heading,
                               command=lambda c=col_id: self.sort_by(c))
             if width == 70:
@@ -199,7 +200,7 @@ class Dashboard:
             except OSError:
                 messagebox.showwarning(
                     "Starter Books",
-                    "Could not reach Open Library, so no books were added.")
+                    "Could not connect to Open Library.")
                 return
             for result in results[:5]:
                 book = get_book_details(result)
@@ -210,6 +211,7 @@ class Dashboard:
                 try:
                     self.db.add_book(book)
                 except ValueError:
+                    # Skip books that are already saved or missing info
                     continue
 
     # Gets all the books from the database
@@ -237,7 +239,7 @@ class Dashboard:
         self.books.sort(key=lambda b: sort_key(self.raw_values(b)[index]),
                         reverse=self.sort_reverse)
 
-    # Returns the books that pass the search text and both filters
+    # Books that match the search and filters
     def matching_books(self):
         text = self.search_text.get().strip().lower()
         field = self.search_field.get()
@@ -262,7 +264,7 @@ class Dashboard:
             results.append(book)
         return results
 
-    # Clears the table, then adds a row for each book
+    # Fills the table with the books
     def refresh_table(self, books):
         for row in self.tree.get_children():
             self.tree.delete(row)
@@ -284,7 +286,7 @@ class Dashboard:
             values.append(show(value))
         return tuple(values)
 
-    # Sorts by the clicked column. Clicking it again reverses the order.
+    # Sorts when a column heading is clicked
     def sort_by(self, col_id):
         if col_id == self.sort_column:
             self.sort_reverse = not self.sort_reverse
@@ -295,7 +297,7 @@ class Dashboard:
         self.apply_sort()
         self.reload_books()
 
-    # Resets the search box and filters, then shows every book
+    # Clears the search and filters
     def clear_search(self):
         self.search_text.set("")
         self.search_field.set("Title")
@@ -307,7 +309,7 @@ class Dashboard:
     def search(self, event=None):
         self.reload_books()
 
-    # Returns the id of the selected book, or None if nothing is selected
+    # Gets the id of the selected book
     def get_selected_id(self):
         selected = self.tree.selection()
         if not selected:
@@ -335,7 +337,7 @@ class Dashboard:
         self.edit_window = EditBookWindow(self.root, self.db, book,
                                           self.load_books)
 
-    # Asks first, then removes the selected book
+    # Deletes the selected book
     def delete_book(self):
         book_id = self.get_selected_id()
         if book_id is None:
@@ -376,12 +378,11 @@ class Dashboard:
     # Asks before closing the app
     def quit_app(self):
         if messagebox.askokcancel("Quit",
-                                  "Close the Library Inventory Screener?"):
+                                  "Do you want to quit?"):
             self.root.destroy()
 
 
 class EditBookWindow:
-
     # Builds the edit window
     def __init__(self, parent, db, book, on_save):
         self.db = db
@@ -390,6 +391,7 @@ class EditBookWindow:
 
         self.window = tk.Toplevel(parent)
         self.window.title("Edit Book")
+        # Keeps this window on top until it is closed
         self.window.transient(parent)
         self.window.grab_set()
 
@@ -410,6 +412,7 @@ class EditBookWindow:
             ("Year:", self.book["year"]),
             ("ISBN:", self.book["isbn"]),
         ]
+        # Kept on self so the boxes do not go blank
         self.info_vars = []
         row = 0
         for label, value in fields:
@@ -473,7 +476,7 @@ class EditBookWindow:
         ttk.Button(frame, text="Save",
                    command=self.save).pack(side="right", padx=5)
 
-    # Checks the input, updates the book, refreshes the table and closes
+    # Saves the changes
     def save(self, event=None):
         try:
             self.db.update_book(self.book["id"], self.copies_var.get(),
