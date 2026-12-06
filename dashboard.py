@@ -32,10 +32,7 @@ STARTER_SEARCHES = [
 
 # Joins the author names into one string
 def author_names(book):
-    names = []
-    for author in book["authors"]:
-        names.append(author["name"])
-    return ", ".join(names)
+    return ", ".join([author["name"] for author in book["authors"]])
 
 
 # Value used to sort a column (empty years count as 0)
@@ -92,7 +89,6 @@ class Dashboard:
         ])
         self.add_menu(menu_frame, "File", [
             ("Export to CSV", self.export_csv),
-            (None, None),
             ("Quit", self.quit_app),
         ])
 
@@ -102,10 +98,7 @@ class Dashboard:
         menu = tk.Menu(button, tearoff=0)
         button["menu"] = menu
         for item_label, command in items:
-            if item_label is None:
-                menu.add_separator()
-            else:
-                menu.add_command(label=item_label, command=command)
+            menu.add_command(label=item_label, command=command)
         button.pack(side="left")
 
     # Search box, field dropdown, filters and buttons
@@ -225,19 +218,18 @@ class Dashboard:
             self.genre_filter.set("All")
 
         self.apply_sort()
-        self.reload_books()
-
-    # Shows the books that match the search
-    def reload_books(self):
-        self.refresh_table(self.matching_books())
+        self.search()
 
     # Sorts the books by the chosen column
     def apply_sort(self):
         if self.sort_column is None:
             return
+        self.books.sort(key=self.sort_value, reverse=self.sort_reverse)
+
+    # The value of the sorted column for one book
+    def sort_value(self, book):
         index = COLUMN_IDS.index(self.sort_column)
-        self.books.sort(key=lambda b: sort_key(self.raw_values(b)[index]),
-                        reverse=self.sort_reverse)
+        return sort_key(self.raw_values(book)[index])
 
     # Books that match the search and filters
     def matching_books(self):
@@ -280,10 +272,7 @@ class Dashboard:
 
     # The values shown in the table
     def book_values(self, book):
-        values = []
-        for value in self.raw_values(book):
-            values.append(show(value))
-        return tuple(values)
+        return [show(value) for value in self.raw_values(book)]
 
     # Sorts when a column heading is clicked
     def sort_by(self, col_id):
@@ -294,7 +283,7 @@ class Dashboard:
             self.sort_reverse = False
 
         self.apply_sort()
-        self.reload_books()
+        self.search()
 
     # Clears the search and filters
     def clear_search(self):
@@ -302,11 +291,11 @@ class Dashboard:
         self.search_field.set("Title")
         self.category_filter.set("All")
         self.genre_filter.set("All")
-        self.reload_books()
+        self.search()
 
-    # Called by the Search button and the Enter key
+    # Shows the books that match the search and filters
     def search(self, event=None):
-        self.reload_books()
+        self.refresh_table(self.matching_books())
 
     # Gets the id of the selected book
     def get_selected_id(self):
@@ -323,7 +312,7 @@ class Dashboard:
                 return book
 
     def add_book(self):
-        self.add_window = AddBookWindow(self.root, self.db, self.load_books)
+        AddBookWindow(self.root, self.db, self.load_books)
 
     # Opens the Edit window for the selected book
     def edit_book(self):
@@ -349,8 +338,7 @@ class Dashboard:
         book_id = self.get_selected_id()
         if book_id is None:
             return
-        self.details_window = BookDetailWindow(self.root,
-                                               self.find_book(book_id))
+        BookDetailWindow(self.root, self.find_book(book_id))
 
     # Saves every book to a CSV file
     def export_csv(self):
@@ -360,9 +348,7 @@ class Dashboard:
         if not path:
             return
 
-        headings = []
-        for col_id, heading, width in COLUMNS:
-            headings.append(heading)
+        headings = [heading for col_id, heading, width in COLUMNS]
 
         with open(path, "w", newline="", encoding="utf-8") as file:
             writer = csv.writer(file)
@@ -388,9 +374,7 @@ class EditBookWindow:
 
         self.window = tk.Toplevel(parent)
         self.window.title("Edit Book")
-        # Keeps this window on top until it is closed
-        self.window.transient(parent)
-        self.window.grab_set()
+        self.window.lift()
 
         self.build_info_section()
         self.build_library_section()
@@ -409,17 +393,12 @@ class EditBookWindow:
             ("Year:", self.book["year"]),
             ("ISBN:", self.book["isbn"]),
         ]
-        # Kept on self so the boxes do not go blank
-        self.info_vars = []
         row = 0
         for label, value in fields:
-            var = tk.StringVar(value=str(value))
-            self.info_vars.append(var)
             ttk.Label(frame, text=label).grid(row=row, column=0,
                                               sticky="w", padx=5, pady=2)
-            ttk.Entry(frame, textvariable=var, state="readonly",
-                      width=40).grid(row=row, column=1, sticky="ew",
-                                     padx=5, pady=2)
+            ttk.Label(frame, text=show(value)).grid(row=row, column=1,
+                                                    sticky="w", padx=5, pady=2)
             row += 1
 
         frame.columnconfigure(1, weight=1)
