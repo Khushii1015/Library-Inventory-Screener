@@ -64,7 +64,7 @@ class Dashboard:
         self.db = DatabaseModel()
         self.books = []
 
-        # Which column the table is sorted by, and in which direction
+        # For sorting
         self.sort_column = None
         self.sort_reverse = False
 
@@ -211,7 +211,7 @@ class Dashboard:
                 try:
                     self.db.add_book(book)
                 except ValueError:
-                    # Skip books that are already saved or missing info
+                    # Skips books that are already saved or missing info
                     continue
 
     # Gets all the books from the database
@@ -273,7 +273,6 @@ class Dashboard:
                              values=self.book_values(book))
         self.status_text.set(str(len(books)) + " books")
 
-    # The values for one row
     def raw_values(self, book):
         return (book["title"], author_names(book), book["year"],
                 book["isbn"] or "", book["category"], book["genre"],
@@ -318,13 +317,11 @@ class Dashboard:
             return None
         return int(selected[0])
 
-    # Finds the book with this id
     def find_book(self, book_id):
         for book in self.books:
             if book["id"] == book_id:
                 return book
 
-    # Opens the Add Book window
     def add_book(self):
         self.add_window = AddBookWindow(self.root, self.db, self.load_books)
 
@@ -467,7 +464,6 @@ class EditBookWindow:
 
         frame.columnconfigure(1, weight=1)
 
-    # Save and Cancel buttons
     def build_buttons(self):
         frame = ttk.Frame(self.window)
         frame.pack(fill="x", padx=10, pady=(5, 10))
