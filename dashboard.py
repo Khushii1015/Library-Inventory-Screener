@@ -31,14 +31,7 @@ STARTER_SEARCHES = [
 ]
 
 
-# returns "1 book" or "3 books" (singular vs plural)
-def count_text(count):
-    if count == 1:
-        return "1 book"
-    return str(count) + " books"
-
-
-# joins a author names into one string like A, B
+# Joins the author names into one string
 def author_names(book):
     names = []
     for author in book["authors"]:
@@ -55,9 +48,8 @@ def sort_key(value):  # idea is to make vals sortable
 
 
 class Dashboard:
-    """Main catalogue window of the Library Inventory Screener."""
 
-    # building the main window
+    # Builds the main window
     def __init__(self, root):
         self.root = root
         self.root.title("Library Inventory Screener")
@@ -69,7 +61,6 @@ class Dashboard:
         self.main_frame = ttk.Frame(self.root, padding=10)
         self.main_frame.pack(fill="both", expand=True)
 
-        # Filled from the database by load_books()
         self.db = DatabaseModel()
         self.books = []
 
@@ -87,15 +78,13 @@ class Dashboard:
 
         self.build_menu_bar()
         self.build_search_bar()
-        # Status bar before the buttons so it sits below them,
-        # and buttons before the table so they stay visible
         self.build_status_bar()
         self.build_buttons()
         self.build_table()
         self.add_starter_books()
         self.load_books()
 
-    # making the menu at the top that shows the books, view, and file.
+    # Books, View and File menus at the top
     def build_menu_bar(self):
         menu_frame = ttk.Frame(self.main_frame)
         menu_frame.pack(fill="x", pady=(0, 5))
@@ -110,8 +99,7 @@ class Dashboard:
             ("Quit", self.quit_app),
         ])
 
-    # Makes one Menubutton with its dropdown menu.
-    # An item of (None, None) adds a separator line.
+    # Makes one menu
     def add_menu(self, parent, label, items):
         button = ttk.Menubutton(parent, text=label)
         menu = tk.Menu(button, tearoff=0)
@@ -133,7 +121,6 @@ class Dashboard:
         search_frame = ttk.Frame(self.main_frame)
         search_frame.pack(fill="x", pady=(0, 10))
 
-        # Buttons are packed first on the right so they don't get cut off
         ttk.Button(search_frame, text="Clear",
                    command=self.clear_search).pack(side="right", padx=5)
         ttk.Button(search_frame, text="Search",
@@ -153,7 +140,6 @@ class Dashboard:
                      values=["All"] + CATEGORIES, state="readonly",
                      width=16).pack(side="left", padx=5)
 
-        # Genre values are filled in from the database by load_books()
         ttk.Label(search_frame, text="Genre:").pack(side="left", padx=5)
         self.genre_box = ttk.Combobox(search_frame,
                                       textvariable=self.genre_filter,
@@ -170,7 +156,6 @@ class Dashboard:
                                  show="headings", selectmode="browse")
 
         for col_id, heading, width in COLUMNS:
-            # c=col_id saves the column now, so each heading sorts its own
             self.tree.heading(col_id, text=heading,
                               command=lambda c=col_id: self.sort_by(c))
             if width == 70:
@@ -183,7 +168,6 @@ class Dashboard:
                                   command=self.tree.yview)
         self.tree.configure(yscrollcommand=scrollbar.set)
 
-        # Scrollbar is packed first so it never gets squeezed out
         scrollbar.pack(side="right", fill="y")
         self.tree.pack(side="left", fill="both", expand=True)
 
@@ -202,8 +186,7 @@ class Dashboard:
             ttk.Button(button_frame, text=text,
                        command=command).pack(side="left", padx=5)
 
-    # Fills an empty database with books from Open Library.
-    # Only runs while the database is empty, so it needs internet once.
+    # Adds books from Open Library if the database is empty
     def add_starter_books(self):
         if self.db.get_all_books():
             return
@@ -224,14 +207,13 @@ class Dashboard:
                 try:
                     self.db.add_book(book)
                 except ValueError:
-                    continue  # skips duplicates and books with no author
+                    continue  
 
-    # Reads every book from the database. Call this after anything
-    # changes the database (add, edit, delete)
+   # Gets all the books from the database
     def load_books(self):
         self.books = self.db.get_all_books()
 
-        # Keep the genre filter in step with the genres in the database
+        # Updates the genre filter
         genres = self.db.get_genres()
         self.genre_box["values"] = ["All"] + genres
         if self.genre_filter.get() not in ["All"] + genres:
@@ -240,11 +222,10 @@ class Dashboard:
         self.apply_sort()
         self.reload_books()
 
-    # Redraws the table from the books already loaded (used by search/filters)
-    def reload_books(self):
+# Shows the books that match the search    def reload_books(self):
         self.refresh_table(self.matching_books())
 
-    # when the user chooses a column, it sorts the self.boks.
+    # Sorts the books by the chosen column
     def apply_sort(self):
         if self.sort_column is None:
             return
@@ -284,14 +265,14 @@ class Dashboard:
         for book in books:
             self.tree.insert("", "end", iid=str(book["id"]),
                              values=self.book_values(book))
-        self.status_text.set(count_text(len(books)))
+        self.status_text.set(str(len(books)) + " books")
 
     def raw_values(self, book):
         return (book["title"], author_names(book), book["year"],
                 book["isbn"], book["category"], book["genre"],
                 book["copies"], book["available"])
 
-    # The values shown in a row (missing values show as blank, not "None")
+    # The values shown in the table
     def book_values(self, book):
         values = []
         for value in self.raw_values(book):
@@ -346,7 +327,6 @@ class Dashboard:
         if book_id is None:
             return
         book = self.find_book(book_id)
-        # Saved on self so the window's variables don't get deleted
         self.edit_window = EditBookWindow(self.root, self.db, book,
                                           self.load_books)
 
@@ -386,7 +366,7 @@ class Dashboard:
             for book in self.books:
                 writer.writerow(self.book_values(book))
         messagebox.showinfo("Export to CSV",
-                            "Exported " + count_text(len(self.books)))
+                            "Exported " + str(len(self.books)) + " books")
 
     # Asks before closing the app
     def quit_app(self):
@@ -396,7 +376,6 @@ class Dashboard:
 
 
 class EditBookWindow:
-    """Window for editing the library details of one book."""
 
     # Builds the edit window
     def __init__(self, parent, db, book, on_save):
@@ -404,8 +383,7 @@ class EditBookWindow:
         self.book = book
         self.on_save = on_save
 
-        # transient + grab_set keep this window on top and block the
-        # main window until it's closed
+       
         self.window = tk.Toplevel(parent)
         self.window.title("Edit Book")
         self.window.transient(parent)
@@ -428,7 +406,6 @@ class EditBookWindow:
             ("Year:", self.book["year"]),
             ("ISBN:", self.book["isbn"]),
         ]
-        # The variables are saved on self, or Python deletes their values
         self.info_vars = []
         row = 0
         for label, value in fields:
@@ -443,7 +420,7 @@ class EditBookWindow:
 
         frame.columnconfigure(1, weight=1)
 
-    # Fields the librarian can change
+    # Fields that can be edited
     def build_library_section(self):
         frame = ttk.LabelFrame(self.window, text="Library details",
                                padding=10)
