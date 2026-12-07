@@ -2,17 +2,19 @@ import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
 from openlibrary import search_books, get_book_details, get_cover_url
-import urllib.request 
+import urllib.request
 import io
 from PIL import Image, ImageTk
 CATEGORIES = ["Academic", "Non-academic"]
 DEFAULT_GENRES = ["Fiction", "Computer Science", "Mystery", "Biography"]
+
 
 # Handle missing values
 def show(value):
     if value is None:
         return ""
     return str(value)
+
 
 # Window for adding books
 class AddBookWindow(tk.Toplevel):
@@ -36,7 +38,8 @@ class AddBookWindow(tk.Toplevel):
         self.available = tk.StringVar()
 
         self.create_widgets()
-# Create window layout 
+
+    # Create window layout
     def create_widgets(self):
         search_frame = tk.Frame(self)
         search_frame.pack(padx=10, pady=10)
@@ -48,7 +51,7 @@ class AddBookWindow(tk.Toplevel):
         tk.Radiobutton(search_frame, text="Author",
                        variable=self.search_field,
                        value="author").grid(row=0, column=1)
-        
+
         tk.Radiobutton(search_frame, text="ISBN", variable=self.search_field,
                        value="isbn").grid(row=0, column=2)
         tk.Entry(search_frame, textvariable=self.search_text,
@@ -92,7 +95,7 @@ class AddBookWindow(tk.Toplevel):
         ttk.Combobox(
             inventory_frame,
             textvariable=self.category,
-            values=CATEGORIES,  
+            values=CATEGORIES,
             state="readonly").grid(row=0, column=1)
         tk.Label(inventory_frame, text="Genre").grid(row=1, column=0)
         ttk.Combobox(
@@ -111,13 +114,15 @@ class AddBookWindow(tk.Toplevel):
         tk.Button(self, text="Add to Library",
                   command=self.save_book).pack(pady=10)
         tk.Button(self, text="Close", command=self.destroy).pack(pady=10)
-#  Clear book details 
+
+    #  Clear book details
     def clear_details(self):
         self.selected_book = {}
         self.book_title.set("")
         self.book_authors.set("")
         self.book_year.set("")
-# Serach for books and show results
+
+    # Serach for books and show results
     def search(self):
         query = self.search_text.get()
         self.clear_details()
@@ -139,13 +144,14 @@ class AddBookWindow(tk.Toplevel):
             return
         for row, book in enumerate(self.results):
             author = ", ".join([a["name"]
-                               for a in book["authors"]]) 
+                               for a in book["authors"]])
             year = book["year"]
             if year is None:
                 year = ""
             self.table.insert("", "end", iid=str(
                 row), text=book["title"], values=(author, year))
-# Show selected book's details
+
+    # Show selected book's details
     def select_book(self, event):
         selected = event.widget.selection()
         if not selected:
@@ -160,7 +166,8 @@ class AddBookWindow(tk.Toplevel):
             self.book_year.set("")
         else:
             self.book_year.set(str(book["year"]))
-# Save book to database
+
+    # Save book to database
     def save_book(self):
         if not self.selected_book:
             messagebox.showwarning("Add Book", "Please select a book.")
@@ -181,7 +188,8 @@ class AddBookWindow(tk.Toplevel):
         self.on_save()
         self.destroy()
 
-# Window for viewing book details 
+
+# Window for viewing book details
 class BookDetailWindow(tk.Toplevel):
     def __init__(self, parent, book):
         super().__init__(parent)
@@ -217,6 +225,6 @@ class BookDetailWindow(tk.Toplevel):
                 tk.Label(self, image=self.cover).grid(row=8, column=1)
             except OSError:
                 tk.Label(self, text="Cover unavailable").grid(row=8, column=1)
-# Close Window 
+        # Close Window
         tk.Button(self, text="Close", command=self.destroy).grid(
             row=9, column=1)
