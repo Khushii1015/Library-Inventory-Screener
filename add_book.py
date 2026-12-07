@@ -8,7 +8,7 @@ from PIL import Image, ImageTk
 CATEGORIES = ["Academic", "Non-academic"]
 DEFAULT_GENRES = ["Fiction", "Computer Science", "Mystery", "Biography"]
 
-
+# Add comment here
 def show(value):
     if value is None:
         return ""
@@ -56,6 +56,7 @@ class AddBookWindow(tk.Toplevel):
         tk.Button(search_frame, text="Search", command=self.search).grid(
             row=1, column=3, padx=5)
 
+        # Add comment here
         results_frame = tk.Frame(self)
         results_frame.pack(fill="both", expand=True, padx=10, pady=10)
         self.table = ttk.Treeview(results_frame, columns=(
@@ -188,6 +189,7 @@ class BookDetailWindow(tk.Toplevel):
         self.book = book
         self.create_widgets()
 
+    # Add comment here
     def create_widgets(self):
         book = self.book
         authors = ", ".join([a["name"] for a in book["authors"]])
