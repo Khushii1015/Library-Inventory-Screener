@@ -19,10 +19,9 @@ Tkinter comes with Python, so the only thing to install is Pillow:
 
     python3 main.py
 
-The first time the app opens with an empty database, it fills the catalogue with books from Open Library (internet needed once). To start fresh, delete `data/library.db`.
-## Tests
+- The first time the app opens with an empty database, it fills the catalogue with books from Open Library (internet needed once). 
+- To start fresh, delete `data/library.db`.
 
-    python3 test_library.py
 
 ## Group member work
 - David: database.py & validators.py
