@@ -12,9 +12,6 @@ class DatabaseModel:
         # branches we were working on
         project_folder = os.path.dirname(os.path.abspath(__file__))
 
-        # Establishes the location for the database file
-        self.path = os.path.join(project_folder, "library.db")
-
         # Locates the data folder
         data_folder = os.path.join(project_folder, "data")
 
@@ -435,48 +432,3 @@ class DatabaseModel:
         for result in results:
             genres.append(result["genre_name"])
         return genres
-
-    # Counting the books based on genre
-    def count_by_genre(self):
-        cursor = self.conn.cursor()
-        cursor.execute("""
-            SELECT
-                genres.genre_name,
-                COUNT(books.id) AS total
-
-            FROM genres
-
-            LEFT JOIN books
-                ON genres.genre_id=books.genre_id
-
-            GROUP BY genres.genre_id
-
-            ORDER BY genres.genre_name
-        """)
-        results = cursor.fetchall()
-        counts = {}
-        for result in results:
-            counts[result["genre_name"]] = result["total"]
-        return counts
-
-    # Counting the books based on category
-    def count_by_category(self):
-        cursor = self.conn.cursor()
-        cursor.execute("""
-          SELECT
-              categories.category_name,
-              COUNT(books.id) AS total
-          FROM categories
-
-          LEFT JOIN books
-              ON categories.category_id=books.category_id
-
-          GROUP BY categories.category_id
-
-          ORDER BY categories.category_name
-      """)
-        results = cursor.fetchall()
-        counts = {}
-        for result in results:
-            counts[result["category_name"]] = result["total"]
-        return counts
